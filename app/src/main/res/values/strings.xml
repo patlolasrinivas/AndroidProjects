@@ -1,3 +1,30 @@
 <resources>
     <string name="app_name">GithubWorkflow</string>
+
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to continue</string>
+    <string name="login_button">Log in</string>
+    <string name="login_to_signup">Don\'t have an account? Sign up</string>
+
+    <string name="signup_title">Create account</string>
+    <string name="signup_subtitle">Enter your details to get started</string>
+    <string name="signup_button">Sign up</string>
+    <string name="signup_to_login">Already have an account? Log in</string>
+
+    <string name="name_label">Full name</string>
+    <string name="email_label">Email</string>
+    <string name="password_label">Password</string>
+    <string name="confirm_password_label">Confirm password</string>
+    <string name="show_password">Show</string>
+    <string name="hide_password">Hide</string>
+
+    <string name="error_name_required">Enter your name</string>
+    <string name="error_email_required">Enter your email</string>
+    <string name="error_email_invalid">Enter a valid email</string>
+    <string name="error_password_required">Enter your password</string>
+    <string name="error_password_short">Password must be at least 8 characters</string>
+    <string name="error_password_mismatch">Passwords do not match</string>
+
+    <string name="home_welcome">Welcome, %1$s</string>
+    <string name="sign_out_button">Sign out</string>
 </resources>

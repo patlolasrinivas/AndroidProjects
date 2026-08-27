@@ -7,10 +7,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.githubworkflow.ui.auth.AuthDestination
+import com.example.githubworkflow.ui.auth.HomeScreen
+import com.example.githubworkflow.ui.auth.LoginScreen
+import com.example.githubworkflow.ui.auth.SignUpScreen
 import com.example.githubworkflow.ui.theme.GithubWorkflowTheme
 
 class MainActivity : ComponentActivity() {
@@ -20,10 +26,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             GithubWorkflowTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    AuthApp(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
@@ -31,17 +34,36 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+fun AuthApp(modifier: Modifier = Modifier) {
+    var destination by rememberSaveable { mutableStateOf(AuthDestination.Login) }
+    var displayName by rememberSaveable { mutableStateOf("") }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    GithubWorkflowTheme {
-        Greeting("Android")
+    when (destination) {
+        AuthDestination.Login -> LoginScreen(
+            onLogin = { email ->
+                displayName = email.substringBefore("@")
+                destination = AuthDestination.Home
+            },
+            onNavigateToSignUp = { destination = AuthDestination.SignUp },
+            modifier = modifier
+        )
+
+        AuthDestination.SignUp -> SignUpScreen(
+            onSignUp = { name, _ ->
+                displayName = name
+                destination = AuthDestination.Home
+            },
+            onNavigateToLogin = { destination = AuthDestination.Login },
+            modifier = modifier
+        )
+
+        AuthDestination.Home -> HomeScreen(
+            displayName = displayName,
+            onSignOut = {
+                displayName = ""
+                destination = AuthDestination.Login
+            },
+            modifier = modifier
+        )
     }
 }
