@@ -28,6 +28,12 @@ jobs:
     needs: validate-wrapper
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      ARTIFACTORY_URL: ${{ secrets.ARTIFACTORY_URL }}
+      ARTIFACTORY_USER: ${{ secrets.ARTIFACTORY_USER }}
+      ARTIFACTORY_PASSWORD: ${{ secrets.ARTIFACTORY_PASSWORD }}
+      ARTIFACTORY_MAVEN_REPO: ${{ vars.ARTIFACTORY_MAVEN_REPO }}
+      ARTIFACTORY_GENERIC_REPO: ${{ vars.ARTIFACTORY_GENERIC_REPO }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -66,6 +72,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Publish release AAB to Artifactory
+        if: github.event_name != 'pull_request' && env.ARTIFACTORY_URL != ''
+        run: ./gradlew publishReleaseAabToArtifactory --stacktrace --no-daemon
+
       - name: Upload lint report
         if: always()
         uses: actions/upload-artifact@v5
@@ -93,6 +103,11 @@ jobs:
     needs: validate-wrapper
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      ARTIFACTORY_URL: ${{ secrets.ARTIFACTORY_URL }}
+      ARTIFACTORY_USER: ${{ secrets.ARTIFACTORY_USER }}
+      ARTIFACTORY_PASSWORD: ${{ secrets.ARTIFACTORY_PASSWORD }}
+      ARTIFACTORY_MAVEN_REPO: ${{ vars.ARTIFACTORY_MAVEN_REPO }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5

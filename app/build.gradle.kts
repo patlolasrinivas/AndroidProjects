@@ -54,3 +54,52 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
+
+tasks.register("publishReleaseAabToArtifactory") {
+    group = "publishing"
+    description = "Uploads the release Android App Bundle to an Artifactory generic repository"
+    dependsOn("bundleRelease")
+    notCompatibleWithConfigurationCache("Publishes the AAB over HTTP")
+
+    doLast {
+        val baseUrl = (
+            System.getenv("ARTIFACTORY_URL")
+                ?: findProperty("artifactoryUrl") as String?
+            )?.trimEnd('/')
+            ?.takeIf { it.isNotBlank() }
+            ?: error("Set ARTIFACTORY_URL or artifactoryUrl")
+        val repo = sequenceOf(
+            System.getenv("ARTIFACTORY_GENERIC_REPO"),
+            findProperty("artifactoryGenericRepo") as String?
+        ).firstOrNull { !it.isNullOrBlank() } ?: "generic-android"
+        val user = System.getenv("ARTIFACTORY_USER")
+            ?: findProperty("artifactoryUser") as String?
+            ?: error("Set ARTIFACTORY_USER or artifactoryUser")
+        val password = System.getenv("ARTIFACTORY_PASSWORD")
+            ?: findProperty("artifactoryPassword") as String?
+            ?: error("Set ARTIFACTORY_PASSWORD or artifactoryPassword")
+
+        val aabDir = layout.buildDirectory.dir("outputs/bundle/release").get().asFile
+        val aab = aabDir.listFiles { _, name -> name.endsWith(".aab") }?.singleOrNull()
+            ?: error("Expected one .aab in ${aabDir.path}")
+
+        val versionName = android.defaultConfig.versionName ?: "0"
+        val target = "$baseUrl/$repo/com/example/githubworkflow/$versionName/${aab.name}"
+        val connection = java.net.URI(target).toURL().openConnection() as java.net.HttpURLConnection
+        connection.requestMethod = "PUT"
+        connection.doOutput = true
+        connection.setRequestProperty(
+            "Authorization",
+            "Basic " + java.util.Base64.getEncoder()
+                .encodeToString("$user:$password".toByteArray(Charsets.UTF_8))
+        )
+        connection.setRequestProperty("Content-Type", "application/octet-stream")
+        aab.inputStream().use { input ->
+            connection.outputStream.use { output -> input.copyTo(output) }
+        }
+        val code = connection.responseCode
+        connection.disconnect()
+        check(code in 200..299) { "Artifactory upload failed: HTTP $code for $target" }
+        logger.lifecycle("Published ${aab.name} to $target")
+    }
+}
