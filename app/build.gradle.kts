@@ -1,3 +1,7 @@
+import java.net.HttpURLConnection
+import java.net.URI
+import java.util.Base64
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -41,6 +45,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -85,12 +90,12 @@ tasks.register("publishReleaseAabToArtifactory") {
 
         val versionName = android.defaultConfig.versionName ?: "0"
         val target = "$baseUrl/$repo/com/example/githubworkflow/$versionName/${aab.name}"
-        val connection = java.net.URI(target).toURL().openConnection() as java.net.HttpURLConnection
+        val connection = URI(target).toURL().openConnection() as HttpURLConnection
         connection.requestMethod = "PUT"
         connection.doOutput = true
         connection.setRequestProperty(
             "Authorization",
-            "Basic " + java.util.Base64.getEncoder()
+            "Basic " + Base64.getEncoder()
                 .encodeToString("$user:$password".toByteArray(Charsets.UTF_8))
         )
         connection.setRequestProperty("Content-Type", "application/octet-stream")

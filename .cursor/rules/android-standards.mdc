@@ -1,0 +1,26 @@
+---
+description: Kotlin and Compose standards for this single-module Android app
+globs: "**/*.{kt,kts}"
+alwaysApply: false
+---
+
+# Android standards
+
+This app is one module (`:app`), one `MainActivity`, and Compose screens under `ui/`. `minSdk` is 24. Do not add Fragments or a second Activity for a new screen.
+
+- Keep composables as UI. Put business rules, I/O, and screen state in a ViewModel when they grow past local form state.
+- Pass events up (`onLogin`, `onSignOut`). Do not read `SharedPreferences` or navigate inside a screen composable.
+- User-visible copy goes in `strings.xml`. Do not hardcode credentials or tokens.
+- Survive rotation with `rememberSaveable` or a ViewModel. Do not store `Activity` or `Context` in long-lived objects.
+- New APIs must work on API 24 or be guarded. Dependencies change only in `gradle/libs.versions.toml`.
+- Add a unit test for new validation or state logic. Leave Retrofit, Flow, and Clean Architecture layers out until a feature needs them.
+
+```kotlin
+// Prefer this
+fun LoginScreen(onLogin: (String) -> Unit, modifier: Modifier = Modifier)
+
+// Avoid this
+fun LoginScreen(context: Context) {
+    context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
+}
+```
