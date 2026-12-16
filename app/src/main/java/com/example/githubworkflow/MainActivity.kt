@@ -39,7 +39,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
 @Composable
 fun AuthApp(modifier: Modifier = Modifier) {
     val context = LocalContext.current
