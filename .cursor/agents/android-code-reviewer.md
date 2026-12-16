@@ -5,7 +5,7 @@ description: >-
   Kotlin, Gradle, manifest, or test changes. Checks architecture fit, SOLID,
   lifecycle, leaks, coroutines, security, API errors, dependency impact,
   minSdk compatibility, and missing unit tests. Does not edit source.
-model: inherit
+model: claude-3-7-sonnet
 readonly: true
 ---
 
